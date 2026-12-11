@@ -5,7 +5,7 @@
 | 材料 | 入口 |
 | --- | --- |
 | 复现 Notebook | [MI2LaTeX 论文复现](notebooks/MI2LaTeX论文复现.ipynb) |
-| Python 源码、实验配置与网页 | [code/](code/) |
+| Python 源码、实验配置与网页 | [源码模块说明](code/README.md) |
 | 课程报告 | [Word 报告](docs/reports/) |
 | 课程汇报 | [PPT](docs/slides/) |
 
