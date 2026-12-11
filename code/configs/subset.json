@@ -1,0 +1,43 @@
+{
+  "protocol_version": 3,
+  "seed": 42,
+  "device": "cpu",
+  "threads": 4,
+  "batch_size": 16,
+  "model": {
+    "channels": [
+      12,
+      16,
+      24,
+      24,
+      32,
+      32
+    ],
+    "embedding_dim": 32,
+    "hidden_size": 64,
+    "dropout": 0.4,
+    "bidirectional": true,
+    "layers": 2,
+    "classifier_bias": false
+  },
+  "mle_epochs": 23,
+  "mle_lr": 0.002,
+  "gradient_clip": 5.0,
+  "rl_epochs": 5,
+  "rl_lr": 5e-05,
+  "baseline_samples": 20,
+  "baseline_chunk": 4,
+  "beam_size": 5,
+  "max_decode_steps": 320,
+  "rl_max_steps": 160,
+  "rl_add_one_smoothing": false,
+  "exclude_image_overlap": true,
+  "limits": {
+    "train": 512,
+    "val": 96,
+    "test": 128
+  },
+  "mle_autoregressive_diagnostic": true,
+  "prefer_completed": false,
+  "mle_validation_generation_samples": 32
+}

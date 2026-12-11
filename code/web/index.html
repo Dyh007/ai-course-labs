@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5ef">
+  <title>公式图片转 LaTeX · MI2LaTeX</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">∑</span><span>MI2LaTeX</span></div>
+      <div class="model-status" id="model-status" data-state="loading" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="model-label">正在连接模型</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">公式图片转 <span>LaTeX</span></h1>
+      <p>截图后直接粘贴，或从文件中选择一张公式图片。</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel upload-panel" aria-labelledby="upload-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="upload-title">公式图片</h2>
+            <p id="upload-formats" class="formats">PNG、JPG、WebP · 单张不超过 10 MB</p>
+          </div>
+          <button type="button" id="clear-image" class="button button-quiet" hidden>移除图片</button>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
+          <div class="drop-empty" id="drop-empty">
+            <span class="upload-mark" aria-hidden="true">↑</span>
+            <p>拖放或直接粘贴图片</p>
+            <div class="keyboard-hint" aria-label="Mac 按 Command 加 V，Windows 按 Ctrl 加 V">
+              <kbd>⌘ V</kbd><span>或</span><kbd>Ctrl V</kbd>
+            </div>
+            <div class="image-controls">
+              <button type="button" id="choose-image" class="button button-outline" aria-describedby="upload-formats">选择图片</button>
+              <button type="button" id="paste-image" class="button button-quiet">粘贴图片</button>
+            </div>
+          </div>
+          <figure class="preview" id="preview" hidden>
+            <img id="preview-image" alt="待转换的公式图片">
+            <figcaption class="image-caption">
+              <span id="file-name"></span>
+              <button type="button" id="replace-image" class="button button-quiet">更换</button>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="upload-actions">
+          <p id="upload-status" class="feedback" role="status">裁剪到单条公式，保留完整的符号和上下标。</p>
+          <button type="button" id="recognize" class="button button-primary" disabled>
+            <span class="spinner" aria-hidden="true"></span><span id="recognize-label">本地识别</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="formula-title">
+        <div class="panel-heading">
+          <h2 id="formula-title">公式预览</h2>
+          <button type="button" id="retry" class="button button-outline" aria-describedby="vision-hint" disabled>
+            <span class="spinner" aria-hidden="true"></span><span id="retry-label">用大模型重新识别</span>
+          </button>
+        </div>
+        <div class="formula-paper">
+          <p id="formula-placeholder">识别后的公式图片会显示在这里</p>
+          <img id="formula-image" alt="根据 LaTeX 渲染的公式图片" hidden>
+          <p id="formula-status" class="feedback" role="status" hidden></p>
+        </div>
+        <div class="preview-feedback">
+          <p id="vision-hint" class="feedback"></p>
+          <p id="retry-status" class="feedback" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel latex-result" aria-labelledby="result-title">
+        <div class="panel-heading">
+          <h2 id="result-title">LaTeX 源码</h2>
+          <button type="button" id="copy-result" class="button button-outline" disabled>复制 LaTeX</button>
+        </div>
+        <textarea id="latex-result" aria-labelledby="result-title" rows="5" spellcheck="false" readonly placeholder="识别结果会显示在这里"></textarea>
+        <p id="result-status" class="feedback" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

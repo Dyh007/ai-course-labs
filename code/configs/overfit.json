@@ -1,0 +1,34 @@
+{
+  "protocol_version": 3,
+  "seed": 42,
+  "device": "cpu",
+  "threads": 4,
+  "batch_size": 16,
+  "model": {
+    "channels": [
+      12,
+      16,
+      24,
+      24,
+      32,
+      32
+    ],
+    "embedding_dim": 32,
+    "hidden_size": 96,
+    "dropout": 0.1,
+    "bidirectional": true,
+    "layers": 2,
+    "classifier_bias": false
+  },
+  "mle_epochs": 200,
+  "mle_lr": 0.004,
+  "gradient_clip": 5.0,
+  "beam_size": 5,
+  "max_decode_steps": 24,
+  "limits": {
+    "train": 32
+  },
+  "overfit_max_tokens": 18,
+  "mle_autoregressive_diagnostic": false,
+  "prefer_completed": false
+}

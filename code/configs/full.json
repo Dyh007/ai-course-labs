@@ -1,0 +1,48 @@
+{
+  "protocol_version": 3,
+  "seed": 42,
+  "device": "auto",
+  "threads": 4,
+  "batch_size": 16,
+  "model": {
+    "channels": [
+      64,
+      128,
+      256,
+      256,
+      512,
+      512
+    ],
+    "embedding_dim": 32,
+    "hidden_size": 512,
+    "dropout": 0.4,
+    "bidirectional": true,
+    "layers": 2,
+    "classifier_bias": false
+  },
+  "mle_epochs": 23,
+  "mle_lr": 0.002,
+  "mle_lr_scheduler": {
+    "factor": 0.5,
+    "patience": 1,
+    "min_lr": 1e-05
+  },
+  "gradient_clip": 5.0,
+  "rl_epochs": 15,
+  "rl_lr": 5e-05,
+  "baseline_samples": 20,
+  "baseline_chunk": 4,
+  "beam_size": 5,
+  "max_decode_steps": 640,
+  "rl_max_steps": 160,
+  "rl_add_one_smoothing": false,
+  "exclude_image_overlap": false,
+  "limits": {},
+  "mle_autoregressive_diagnostic": true,
+  "prefer_completed": false,
+  "complete_test_manifest": true,
+  "paper_image_evaluation": true,
+  "data_workers": 4,
+  "log_every_batches": 100,
+  "mle_validation_generation_samples": 128
+}

@@ -1,0 +1,165 @@
+--- bidm_fast.c
++++ bidm_fast.c
+@@ -128,91 +128,92 @@
+   fprintf(stderr, "  -i lev  - Set inverpolation level {0,1,2} (default 0, no interpolation)\n");
+ }
+ 
++
++typedef struct { unsigned char h, v; } derivative;
++
++static derivative *pad_derivatives(int **h, int **v, int width, int height, int pad) {
++  int stride = width + 2*pad;
++  derivative *pixels = malloc((size_t)stride * (height + 2*pad) * sizeof(*pixels));
++  if (!pixels) { perror("pad_derivatives"); exit(1); }
++  memset(pixels, 127, (size_t)stride * (height + 2*pad) * sizeof(*pixels));
++  for (int yy=0; yy<height; yy++)
++    for (int xx=0; xx<width; xx++)
++      pixels[(yy+pad)*stride+xx+pad] = (derivative){ h[yy][xx], v[yy][xx] };
++  return pixels;
++}
++
++static inline int cannot_improve(const derivative *a, const derivative *b,
++                                 int source_stride, int target_stride, int bound) {
++  int sum = 0;
++  for (int yy=0; yy<31; yy++, a+=source_stride, b+=target_stride) {
++    int row_sum = 0;
++    for (int xx=0; xx<31; xx++) {
++      int h = (int)a[xx].h - b[xx].h;
++      int v = (int)a[xx].v - b[xx].v;
++      row_sum += h*h + v*v;
++    }
++    sum += row_sum;
++    if (sum >= bound) return 1;
++  }
++  return 0;
++}
++
++static inline float window_distance(const derivative *a, const derivative *b,
++                                    int source_stride, int target_stride,
++                                    int window, float minimum) {
++  float distance = 0;
++  for (int yy=0; yy<window && distance<minimum; yy++, a+=source_stride, b+=target_stride)
++    for (int xx=0; xx<window && distance<minimum; xx++) {
++      int h = (int)a[xx].h - b[xx].h;
++      int v = (int)a[xx].v - b[xx].v;
++      distance += (h*h + v*v)*(1.0/(255*255));
++    }
++  return distance;
++}
++
+ float bidme(int **imgh, int **imgv, int I, int J,
+ 	    int **refh, int **refv, int X, int Y,
+ 	    float **warp, int w, int c, FILE *fm, int itp) {
+ 
+   float min, d, MAX, XI, YJ;
+   float v1, v2, aux;
+-  int i, j, m, n, ip, jp;
+-  int ha, hb, va, vb, x, y;
++  int i, j, ip, jp, x, y;
++  int pad = c/2 + 1;
++  int source_stride = I + 2*pad, target_stride = X + 2*pad;
++  derivative *source = pad_derivatives(imgh, imgv, I, J, pad);
++  derivative *target = pad_derivatives(refh, refv, X, Y, pad);
+ 
+   XI = (float)X/I;
+   YJ = (float)Y/J;
+   MAX = 0;
+-  
+   for(i=0; i<I; i+=1+itp)
+     for(j=0; j<J; j+=1+itp) {
+       ip = (int)(i*XI+0.5);
+       jp = (int)(j*YJ+0.5);
+-
+-      min=FLT_MAX;
+-
+-      /* First direct mapping, then the remaining posibilities */
+-      d = 0;
+-
+-      /* For each pixel in context window (C x C) */
+-      for(m=-c/2; m<=c/2 && d<min; m++)
+-	for(n=-c/2; n<=c/2 && d<min; n++) {
+-	  /* Compute the difference */
+-
+-	  ha = hb = va = vb = 127; /* "Background" value */
+-	  
+-	  if( i+n >= 0 && i+n < I && j+m >= 0 && j+m < J ) {
+-	    ha = imgh[j+m][i+n];
+-	    va = imgv[j+m][i+n];
+-	  }
+-	  if( ip+n >= 0 && ip+n < X && jp+m >= 0 && jp+m < Y ) {
+-	    hb = refh[jp+m][ip+n];
+-	    vb = refv[jp+m][ip+n];
+-	  }
+-	  
+-	  d += ((ha-hb)*(ha-hb) + (va-vb)*(va-vb))*(1.0/(255*255));
+-	}
+-      
+-      /* Store the minimum value (pruning) */
+-      if( d < min )
+-	min = d;
+-      
+-      /* Remaining posibilities in warping window W x W */
+-      for(x=ip-w; x<=ip+w && min>0.0; x++)
+-	if( x >= 0 && x < X ) {
+-	  for(y=jp-w; y<=jp+w && min>0.0; y++) 
+-	    if( y >= 0 && y < Y ) {
+-	      d = 0;
+-
+-	      /* For each pixel in context window (C x C) */
+-	      for(m=-c/2; m<=c/2 && d<min; m++)
+-		for(n=-c/2; n<=c/2 && d<min; n++) {
+-		  /* Compute the difference */
+-
+-		  ha = hb = va = vb = 127; /* "Background" value */
+-		  
+-		  if( i+n >= 0 && i+n < I && j+m >= 0 && j+m < J ) {
+-		    ha = imgh[j+m][i+n];
+-		    va = imgv[j+m][i+n];
+-		  }
+-		  if( x+n >= 0 && x+n < X && y+m >= 0 && y+m < Y ) {
+-		    hb = refh[y+m][x+n];
+-		    vb = refv[y+m][x+n];
+-		  }
+-
+-		  d += ((ha-hb)*(ha-hb) + (va-vb)*(va-vb))*(1.0/(255*255));
+-		}
+-
+-	      /* Store the minimum value (pruning) */
+-	      if( d < min )
+-		min = d;
+-	    }
+-	}
+-
+-      /* Store the maximum value */
+-      if( d > MAX )
+-	MAX=d;
+-
+-      /* Set the warping value of pixel (i,j) */
+-      warp[j][i] = d;      
++      const derivative *a = source+(j+1)*source_stride+i+1;
++      d = min = window_distance(a, target+(jp+1)*target_stride+ip+1,
++                                source_stride, target_stride, c, FLT_MAX);
++      int x_start = ip-w < 0 ? 0 : ip-w, x_end = ip+w >= X ? X-1 : ip+w;
++      int y_start = jp-w < 0 ? 0 : jp-w, y_end = jp+w >= Y ? Y-1 : jp+w;
++      for(x=x_start; x<=x_end && min>0.0; x++)
++        for(y=y_start; y<=y_end && min>0.0; y++) {
++          const derivative *b = target+(y+1)*target_stride+x+1;
++          // A full nonnegative 31x31 float sum is at least
++          // its real-valued counterpart times (1 - 0.0001).
++          // The last candidate always uses the original stop rule since d
++          // from that candidate, rather than min, is used by the metric.
++          if (c==31 && (x!=x_end || y!=y_end) &&
++              cannot_improve(a, b, source_stride, target_stride,
++                             (int)(min * (65025.0/0.9999)) + 1))
++            continue;
++          d = window_distance(a, b, source_stride, target_stride, c, min);
++          if (d<min) min=d;
++        }
++      if(d>MAX) MAX=d;
++      warp[j][i]=d;
+     }
++  free(source);
++  free(target);
+ 
+   if( MAX > 0 ) {
+ 
