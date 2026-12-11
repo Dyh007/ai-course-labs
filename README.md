@@ -31,6 +31,6 @@ py -3.12 -m venv .venv
 
 从 JupyterLab 的文件栏打开 `notebooks/MI2LaTeX论文复现.ipynb`，选择 `Python 3` 内核，再选择「重启内核并运行全部」。若 GitHub 页面无法预览，请下载后在 JupyterLab 打开。
 
-Notebook 内含样图、历史最佳 MLE 权重与冻结评测记录。默认流程使用 CPU 重新执行小规模 MLE 和 RL 训练、用历史权重推理，并从冻结预测复算指标。安装依赖后即可离线运行，无需 API 密钥。运行产物写到 Notebook 所在目录下的 `MI2LaTeX_运行/`。
+Notebook 内含样图、历史最佳 MLE 权重与冻结评测记录。默认流程使用 CPU 加载历史权重推理，并复算全量 MLE 与追加一轮 RL 的测试指标。第 6 节展示训练损失、配对测试结果和误差分析。安装依赖后即可离线运行，无需 API 密钥。运行产物写到 Notebook 所在目录下的 `MI2LaTeX_运行/`。
 
 如需在浏览器使用公式识别，可将 Notebook 的 `START_WEB` 改为 `True`。可选的公式图片渲染需要 pdfLaTeX 和 Poppler。全量训练需另行下载 IM2LATEX-100K 数据，按 Notebook 的全量运行选项执行。[数据协议](code/DATA.md) · [指标说明](code/METRICS.md)
